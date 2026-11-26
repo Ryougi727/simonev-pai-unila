@@ -120,13 +120,22 @@ export default function LoginPage() {
               </span>
               <span className="absolute top-0 -left-[100%] w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-12 transition-all duration-700 ease-in-out group-hover:left-[200%]" />
             </button>
+
+            <a
+              href="https://wa.me/6285669920015?text=Halo%20Admin%2C%20saya%20lupa%20password%20dan%20ingin%20meminta%20bantuan%20reset."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-center text-sm font-semibold text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline dark:text-primary-dark dark:hover:text-primary-darkHover"
+            >
+              Lupa password?
+            </a>
           </form>
         </div>
 
         <div className="bg-surface-container-lowest/60 p-4 text-center border-t border-outline-variant/30">
           <p className="text-[11px] text-on-surface-variant/80 flex items-center justify-center gap-1.5">
             <HelpCircle size={13} />
-            Username &amp; password dibuat oleh Admin. Lupa password? Hubungi Admin untuk direset.
+            Silakan hubungi WhatsApp Admin di 0856-6992-0015 untuk bantuan lebih lanjut.
           </p>
         </div>
       </div>
