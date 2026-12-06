@@ -43,6 +43,7 @@ const MENUS: Record<string, MenuItem[]> = {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
     { href: "/mentor/profil", label: "Profil Saya", icon: UserCog },
+    { href: "/mentor/kelompok", label: "Profil Kelompok", icon: Users, group: "Praktikum" },
     { href: "/mentor/jadwal", label: "Jadwal Praktikum", icon: Calendar, group: "Praktikum" },
     { href: "/mentor/qr", label: "QR Absensi", icon: QrCode, group: "Praktikum" },
     { href: "/mentor/berita", label: "Berita Acara", icon: FileText, group: "Praktikum" },
@@ -63,7 +64,7 @@ export function Sidebar({
   const groups = Array.from(new Set(menu.filter((m) => m.group).map((m) => m.group!)));
 
   const renderItem = (item: MenuItem) => {
-    const active = pathname === item.href;
+    const active = pathname === item.href || (item.href === "/mentor/kelompok" && pathname.startsWith("/kelompok/"));
     const Icon = item.icon;
     return (
       <Link

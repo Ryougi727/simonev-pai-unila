@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { StatusBadge } from "@/components/status-badge";
 import { statusForPertemuan } from "@/lib/status";
 import { getMeetingWarnings, getMissedMeetingWeeks } from "@/lib/meeting-warnings";
+import { persenHadir } from "@/lib/attendance-summary";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function KelompokProfilePage({ params }: { params: { id: st
         include: {
           dokumentasi: { select: { id: true, url: true } },
           beritaAcara: { select: { materi: true, catatan: true, hadir: true, tidakHadir: true } },
-          absensi: { select: { status: true } },
+          absensi: { select: { status: true, praktikanId: true } },
         },
       },
     },
@@ -72,6 +73,19 @@ export default async function KelompokProfilePage({ params }: { params: { id: st
           ? { title: "Peringatan 1", classes: "border-yellow-300 bg-yellow-50 text-yellow-900 dark:border-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-200" }
           : { title: "Peringatan Dini", classes: "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" }
     : { title: "Catatan Pertemuan", classes: "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" };
+  // Rekap kehadiran per praktikan dari pertemuan SELESAI; tanpa data absensi = tanpa keterangan.
+  const selesai = kelompok.pertemuan.filter((meeting) => meeting.status === "SELESAI");
+  const kehadiran = new Map(kelompok.praktikan.map((p) => {
+    const row = { hadir: 0, izin: 0, sakit: 0, alpa: 0, pertemuan: selesai.length };
+    for (const meeting of selesai) {
+      const status = meeting.absensi.find((a) => a.praktikanId === p.id)?.status;
+      if (status === "HADIR") row.hadir++;
+      else if (status === "IZIN") row.izin++;
+      else if (status === "SAKIT") row.sakit++;
+      else row.alpa++;
+    }
+    return [p.id, row] as const;
+  }));
   const backHref = user.role === "ADMIN" ? "/admin/kelompok" : user.role === "PJ" ? "/pj/monitoring" : "/mentor/jadwal";
 
   return (
@@ -102,7 +116,7 @@ export default async function KelompokProfilePage({ params }: { params: { id: st
         </div>
         {kelompok.praktikan.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-sm">
+            <table className="w-full min-w-[960px] text-sm">
               <thead>
                 <tr className="text-left text-[11px] uppercase text-gray-400">
                   <th className="px-4 py-3 font-bold">NPM</th>
@@ -110,18 +124,31 @@ export default async function KelompokProfilePage({ params }: { params: { id: st
                   <th className="px-4 py-3 font-bold">Fakultas</th>
                   <th className="px-4 py-3 font-bold">Jurusan</th>
                   <th className="px-4 py-3 font-bold">Program Studi</th>
+                  <th className="px-4 py-3 font-bold text-center">Hadir</th>
+                  <th className="px-4 py-3 font-bold text-center">Izin</th>
+                  <th className="px-4 py-3 font-bold text-center">Sakit</th>
+                  <th className="px-4 py-3 font-bold text-center">Tanpa Ket.</th>
+                  <th className="px-4 py-3 font-bold">Kehadiran</th>
                 </tr>
               </thead>
               <tbody>
-                {kelompok.praktikan.map((praktikan) => (
+                {kelompok.praktikan.map((praktikan) => {
+                  const k = kehadiran.get(praktikan.id)!;
+                  return (
                   <tr key={praktikan.id} className="border-t border-[#dcefe2] dark:border-[#1d3527]">
                     <td className="whitespace-nowrap px-4 py-3">{praktikan.npm}</td>
                     <td className="px-4 py-3 font-semibold">{praktikan.name}</td>
                     <td className="px-4 py-3">{praktikan.fakultas}</td>
                     <td className="px-4 py-3">{praktikan.jurusan}</td>
                     <td className="px-4 py-3">{praktikan.prodi}</td>
+                    <td className="px-4 py-3 text-center">{k.hadir}</td>
+                    <td className="px-4 py-3 text-center">{k.izin}</td>
+                    <td className="px-4 py-3 text-center">{k.sakit}</td>
+                    <td className={`px-4 py-3 text-center ${k.alpa ? "font-semibold text-red-600 dark:text-red-400" : ""}`}>{k.alpa}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{k.pertemuan ? `${k.hadir}/${k.pertemuan} · ${persenHadir(k)}%` : "-"}</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
